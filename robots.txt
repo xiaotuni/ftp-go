@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://xiaotuni.github.io/ftp-go/sitemap.xml
