@@ -5,7 +5,7 @@
 
 ![goftp 界面](doc/img/screenshot.png)
 
-[下载最新版](https://github.com/xiaotuni/ftp-go/releases/latest) · [版本记录](https://github.com/xiaotuni/ftp-go/releases) · [提 Issue / 反馈](https://github.com/xiaotuni/ftp-go/issues)
+[官网](https://xiaotuni.github.io/ftp-go/) · [下载最新版](https://github.com/xiaotuni/ftp-go/releases/latest) · [版本记录](https://github.com/xiaotuni/ftp-go/releases) · [提 Issue / 反馈](https://github.com/xiaotuni/ftp-go/issues)
 
 ## 为什么需要 goftp
 
