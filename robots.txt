@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://xiaotuni.github.io/ftp-go/sitemap.xml
+Sitemap: https://goftp.xiaotuni.cn/sitemap.xml
