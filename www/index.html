@@ -326,8 +326,8 @@
             <span class="os-glyph os-mono">$_</span>
           </div>
           <h3>Linux</h3>
-          <p class="dl-file"><code>goftp-linux-amd64.tar.gz</code><span>5.1 MB</span></p>
-          <p class="dl-note">需 glibc ≥ 2.35（Ubuntu 22.04 / Debian 12+）。先安装 GTK 与 WebKitGTK 依赖。</p>
+          <p class="dl-file"><code>goftp-linux-amd64.tar.gz</code><span>含 Ubuntu 24.04 兼容库</span></p>
+          <p class="dl-note">需 glibc ≥ 2.35（Ubuntu 22.04 / Debian 12+）。包内 <code>deps/</code> 附带 Ubuntu 24.04 所需的 WebKitGTK 4.0 运行库。</p>
           <a class="btn btn-outline-light" href="https://github.com/xiaotuni/ftp-go/releases/latest/download/goftp-linux-amd64.tar.gz">
             <svg class="ic"><use href="#i-download"/></svg>
             <span>下载 Linux 版</span>
@@ -348,7 +348,7 @@
           </div>
           <div>
             <b>Linux</b>
-            <p>安装依赖后再运行：<code>sudo apt install libgtk-3-0 libwebkit2gtk-4.0-37</code>（Fedora：<code>gtk3 webkit2gtk4.0</code>）。</p>
+            <p>Ubuntu 24.04+ 解压后执行 <code>sudo apt install -y libgtk-3-0 ./deps/libwebkit2gtk-4.0-37_*.deb ./deps/libjavascriptcoregtk-4.0-18_*.deb</code>；Ubuntu 22.04 执行 <code>sudo apt install libgtk-3-0 libwebkit2gtk-4.0-37</code>，然后 <code>chmod +x goftp &amp;&amp; ./goftp</code>（Fedora：<code>gtk3 webkit2gtk4.0</code>）。</p>
           </div>
         </div>
       </div>
@@ -468,7 +468,7 @@
         </details>
         <details>
           <summary>Linux 启动失败，提示缺少库？<svg class="ic"><use href="#i-chevron"/></svg></summary>
-          <p>需要 glibc ≥ 2.35（Ubuntu 22.04 / Debian 12 及以上），并安装桌面依赖：<code>sudo apt install libgtk-3-0 libwebkit2gtk-4.0-37</code>（Fedora：<code>sudo dnf install gtk3 webkit2gtk4.0</code>）。解压后 <code>chmod +x goftp &amp;&amp; ./goftp</code>。</p>
+          <p>需要 glibc ≥ 2.35（Ubuntu 22.04 / Debian 12 及以上）。<strong>Ubuntu 24.04+</strong> 官方源已移除 WebKitGTK 4.0，请安装压缩包内附带的兼容库：<code>sudo apt install -y libgtk-3-0 ./deps/libwebkit2gtk-4.0-37_*.deb ./deps/libjavascriptcoregtk-4.0-18_*.deb</code>；<strong>Ubuntu 22.04 / Debian 12</strong> 执行 <code>sudo apt install libgtk-3-0 libwebkit2gtk-4.0-37</code>（Fedora：<code>sudo dnf install gtk3 webkit2gtk4.0</code>）。装完 <code>chmod +x goftp &amp;&amp; ./goftp</code>。切勿用 4.1 库做软链替代，ABI 不兼容。</p>
         </details>
         <details>
           <summary>账号密码存在哪里？安全吗？<svg class="ic"><use href="#i-chevron"/></svg></summary>
