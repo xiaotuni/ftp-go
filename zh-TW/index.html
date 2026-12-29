@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>goftp — 按每秒檔案個數限速的 FTP / FTPS / SFTP 傳輸工具</title>
+  <meta name="description" content="goftp 是按「每秒檔案個數」限速的 FTP / FTPS / SFTP 桌面用戶端，適合海量小檔案上傳、伺服器寫入限頻與 CDN 回源限頻。支援斷點續傳、雙欄多標籤、遠端檔案管理、代理與命令列版，Windows / macOS / Linux 免費供個人使用。">
+  <meta name="keywords" content="goftp,FTP用戶端,FTPS,SFTP,按檔案數限速,海量小檔案上傳,斷點續傳,批次上傳工具,檔案傳輸">
+  <meta name="theme-color" content="#1465e8">
+  <link rel="canonical" href="https://goftp.xiaotuni.cn/zh-TW/">
+  <link rel="alternate" hreflang="zh-CN" href="https://goftp.xiaotuni.cn/">
+  <link rel="alternate" hreflang="zh-Hant-TW" href="https://goftp.xiaotuni.cn/zh-TW/">
+  <link rel="alternate" hreflang="en" href="https://goftp.xiaotuni.cn/en/">
+  <link rel="alternate" hreflang="x-default" href="https://goftp.xiaotuni.cn/">
+  <link rel="icon" href="../assets/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="../assets/icon.png">
+  <link rel="apple-touch-icon" href="../assets/icon.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="goftp">
+  <meta property="og:title" content="goftp — 按每秒檔案個數限速的 FTP / FTPS / SFTP 傳輸工具">
+  <meta property="og:description" content="當瓶頸不是頻寬，而是伺服器每秒能寫入多少個檔案時，令牌桶按檔案數放行，失敗重試同樣計入配額。">
+  <meta property="og:url" content="https://goftp.xiaotuni.cn/zh-TW/">
+  <meta property="og:image" content="https://goftp.xiaotuni.cn/assets/screenshot.png">
+  <meta property="og:locale" content="zh_TW">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="stylesheet" href="../assets/style.css">
+  <!-- 匿名下载/启动统计：仅记版本、系统与随机匿名 ID，不含任何文件信息；失败不影响下载 -->
+  <script defer src="https://stats.xiaotuni.cn/track.js"
+          data-endpoint="https://stats.xiaotuni.cn/api/event"
+          data-site="goftp" data-version="1.1.0"></script>
+  <noscript><style>.reveal{opacity:1}</style></noscript>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "goftp",
+    "description": "按每秒檔案個數限速的 FTP / FTPS / SFTP 桌面傳輸工具，適合海量小檔案與寫入限頻場景。",
+    "operatingSystem": "Windows, macOS, Linux",
+    "applicationCategory": "UtilitiesApplication",
+    "softwareVersion": "1.1.0",
+    "downloadUrl": "https://github.com/xiaotuni/ftp-go/releases/latest",
+    "softwareHelp": "https://github.com/xiaotuni/ftp-go/issues",
+    "author": { "@type": "Person", "name": "xiaotuni", "email": "xiaotuni@gmail.com" },
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" }
+  }
+  </script>
+</head>
+<body data-locale="zh-TW">
+
+<svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5.5-5.5L19 12l-5.5 5.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5.5 12.5 4.2 4.2L18.5 7.5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5.5 5.8v5.5c0 4.3 2.8 8 6.5 9.5 3.7-1.5 6.5-5.2 6.5-9.5V5.8L12 3Z"/><path d="m9.2 11.8 2 2 3.6-3.8"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.5 17.5a8.5 8.5 0 1 1 15 0"/><path d="M12 13.5 16 9.3"/><circle cx="12" cy="14.5" r="1.6"/></symbol>
+  <symbol id="i-resume" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4.5h-4.5"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 8.5 4.5L12 12 3.5 7.5 12 3Z"/><path d="m4 12 8 4.3 8-4.3"/><path d="m4 16.5 8 4.3 8-4.3"/></symbol>
+  <symbol id="i-columns" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="7" height="15" rx="1.6"/><rect x="13.5" y="4.5" width="7" height="15" rx="1.6"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="1.8"/><rect x="4" y="13" width="16" height="7" rx="1.8"/><path d="M7.5 7.5h.01M7.5 16.5h.01M11 7.5h5M11 16.5h5"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.3 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.3-3.6-8.5s1.2-6.1 3.6-8.5Z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 11A7.8 7.8 0 0 0 5.6 7.4M4.5 13a7.8 7.8 0 0 0 13.9 3.6"/><path d="M4.5 4.5v3.6h3.6M19.5 19.5v-3.6h-3.6"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="m7.2 9.5 3 2.7-3 2.7M12.5 15h4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6.2a1.7 1.7 0 0 0-1.7-1.7H6.2a1.7 1.7 0 0 0-1.7 1.7v7.6a1.7 1.7 0 0 0 1.7 1.7h2.3"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M10 6H6.5A2.5 2.5 0 0 0 4 8.5v9A2.5 2.5 0 0 0 6.5 20h9a2.5 2.5 0 0 0 2.5-2.5V14"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-windows" viewBox="0 0 24 24" class="fill-ic"><path d="M3 4.9 10.4 3.9v7.5H3V4.9Zm8.4-1.2L21 2.1v9.3h-9.6V3.7ZM3 12.8h7.4v7.3L3 19.1v-6.3Zm8.4 0H21v9l-9.6-1.3v-7.7Z"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24" class="fill-ic"><path d="M12 1.8a10.2 10.2 0 0 0-3.2 19.9c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 3 .8.1-.7.4-1.1.6-1.4-2.3-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .9-.3 2.8 1a9.7 9.7 0 0 1 5.1 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10.2 10.2 0 0 0 12 1.8Z"/></symbol>
+</svg>
+
+<a class="skip-link" href="#main" data-i18n="skip">跳到正文</a>
+
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="brand" href="#top" aria-label="goftp 首頁">
+      <img src="../assets/icon.png" alt="" width="30" height="30">
+      <span>goftp</span>
+    </a>
+    <nav class="nav" id="site-nav" aria-label="主導覽">
+      <a href="#why" data-i18n="nav.why">為什麼是它</a>
+      <a href="#features" data-i18n="nav.features">功能</a>
+      <a href="#steps" data-i18n="nav.steps">三步上手</a>
+      <a href="#download" data-i18n="nav.download">下載</a>
+      <a href="#cli" data-i18n="nav.cli">命令列</a>
+      <a href="#faq" data-i18n="nav.faq">常見問題</a>
+    </nav>
+    <div class="header-cta">
+      <div class="lang-switch" role="group" aria-label="语言 / Language" data-lang-switch>
+        <a href="../" data-locale="zh-CN" lang="zh-CN" hreflang="zh-CN">简</a>
+        <a href="../zh-TW/" data-locale="zh-TW" class="active" aria-current="page" lang="zh-Hant-TW" hreflang="zh-Hant-TW">繁</a>
+        <a href="../en/" data-locale="en" lang="en" hreflang="en">EN</a>
+      </div>
+      <a class="icon-btn" href="https://github.com/xiaotuni/ftp-go" target="_blank" rel="noopener" aria-label="GitHub 儲存庫">
+        <svg class="ic"><use href="#i-github"/></svg>
+      </a>
+      <a class="btn btn-primary btn-sm" href="https://github.com/xiaotuni/ftp-go/releases/latest/download/goftp.exe" data-download data-channel="header" data-version="1.1.0">
+        <svg class="ic"><use href="#i-download"/></svg>
+        <span data-i18n="nav.download">下載</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-label="開啟導覽選單" aria-expanded="false" aria-controls="site-nav">
+        <svg class="ic ic-menu"><use href="#i-menu"/></svg>
+        <svg class="ic ic-close"><use href="#i-close"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- Hero -->
+  <section class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pulse-dot"></span> goftp v1.1.0 · Windows / macOS / Linux</p>
+        <h1 data-i18n="hero.title">按「<span class="grad">每秒檔案個數</span>」<br>限速的桌面傳輸工具</h1>
+        <p class="lede" data-i18n="hero.lede">面向 <strong>FTP / FTPS / SFTP</strong> 的雙欄用戶端。當瓶頸不是頻寬，而是伺服器每秒能寫入多少個檔案時，令牌桶按檔案數放行——<strong>失敗重試同樣計入配額</strong>。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="https://github.com/xiaotuni/ftp-go/releases/latest/download/goftp.exe" data-download data-channel="hero" data-version="1.1.0">
+            <svg class="ic"><use href="#i-download"/></svg>
+            <span data-i18n="dl.win.btn">下載 Windows 版</span>
+            <span class="btn-meta">v1.1.0 · 15.3 MB</span>
+          </a>
+          <a class="btn btn-ghost btn-lg" href="#download" data-i18n="hero.allPlatforms">查看所有平台</a>
+        </div>
+        <ul class="hero-points">
+          <li><svg class="ic"><use href="#i-check"/></svg> <span data-i18n="hero.point1">綠色單檔，無需安裝</span></li>
+          <li><svg class="ic"><use href="#i-check"/></svg> <span data-i18n="hero.point2">應用內自動更新（SHA256 校驗）</span></li>
+          <li><svg class="ic"><use href="#i-check"/></svg> <span data-i18n="hero.point3">免費供個人與非商業使用</span></li>
+        </ul>
+      </div>
+
+      <div class="hero-visual">
+        <div class="shot-wrap">
+          <div class="shot-glow" aria-hidden="true"></div>
+          <button class="shot" type="button" id="shot-open" aria-label="放大查看 goftp 介面截圖">
+            <img src="../assets/screenshot.png" alt="goftp 雙欄介面：左側本機檔案、右側遠端目錄，底部為上傳佇列" width="1080" height="675">
+          </button>
+          <div class="shot-chip chip-a"><span class="chip-dot"></span><span data-i18n="hero.chipA">令牌桶 · 每秒最多 3 個檔案</span></div>
+          <div class="shot-chip chip-b" data-i18n="hero.chipB">斷點續傳 · <code>.part</code> → 原子改名</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why -->
+  <section class="section section-soft" id="why">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="kicker">Why goftp</span>
+        <h2 class="title" data-i18n="why.title">頻寬限速，解決不了「每秒能寫幾個檔案」</h2>
+        <p data-i18n="why.lead">常規 FTP 用戶端的限速單位是 KB/s。但很多真實瓶頸在檔案數：伺服器限頻、磁碟佇列、inode 配額。goftp 把「每秒最多啟動 N 個檔案」做成令牌桶。</p>
+      </div>
+
+      <div class="cases">
+        <article class="case reveal">
+          <span class="case-no">01</span>
+          <h3 data-i18n="why.case1.title">伺服器限制每秒寫入數</h3>
+          <p class="case-pain"><span class="tag tag-bad" data-i18n="tag.bandwidth">只限頻寬</span><span data-i18n="why.case1.pain">併發一開就打滿，觸發限流後反覆報錯重試。</span></p>
+          <p class="case-fix"><span class="tag tag-good">goftp</span><span data-i18n="why.case1.fix">每秒最多啟動 N 個檔案，穩定壓在上限內，不觸發限頻。</span></p>
+        </article>
+        <article class="case reveal" style="--d:.06s">
+          <span class="case-no">02</span>
+          <h3 data-i18n="why.case2.title">上傳幾萬～幾十萬個小檔案</h3>
+          <p class="case-pain"><span class="tag tag-bad" data-i18n="tag.bandwidth">只限頻寬</span><span data-i18n="why.case2.pain">瞬間擠爆磁碟佇列和 inode，前後台一起卡。</span></p>
+          <p class="case-fix"><span class="tag tag-good">goftp</span><span data-i18n="why.case2.fix">速率可控、失敗重試計入配額，不會因為失敗風暴繞過限速。</span></p>
+        </article>
+        <article class="case reveal" style="--d:.12s">
+          <span class="case-no">03</span>
+          <h3 data-i18n="why.case3.title">多站台、多帳號頻繁切換</h3>
+          <p class="case-pain"><span class="tag tag-bad" data-i18n="tag.manual">手動重填</span><span data-i18n="why.case3.pain">每次換帳號都要重設協定、目錄、限速與併發。</span></p>
+          <p class="case-fix"><span class="tag tag-good">goftp</span><span data-i18n="why.case3.fix">帳號檔案隨存限速、併發、目錄和排除規則，支援分組與匯出。</span></p>
+        </article>
+      </div>
+
+      <div class="bucket-note reveal">
+        <div class="bucket-visual" aria-hidden="true">
+          <div class="bucket-row"><span class="bucket-sec" data-i18n="bucket.sec1">第 1 秒</span><span class="token"></span><span class="token"></span><span class="token"></span><span class="bucket-arrow">→</span><span class="bucket-files" data-i18n="bucket.files3">啟動 3 個檔案</span></div>
+          <div class="bucket-row"><span class="bucket-sec" data-i18n="bucket.sec2">第 2 秒</span><span class="token"></span><span class="token"></span><span class="token"></span><span class="bucket-arrow">→</span><span class="bucket-files" data-i18n="bucket.files3">啟動 3 個檔案</span></div>
+          <div class="bucket-row"><span class="bucket-sec" data-i18n="bucket.retry">失敗重試</span><span class="token token-warn"></span><span class="bucket-arrow">→</span><span class="bucket-files" data-i18n="bucket.retryNote">同樣佔用 1 枚令牌</span></div>
+        </div>
+        <p data-i18n="why.bucketNote">令牌桶在<strong>開始傳輸每個檔案之前</strong>取一次令牌，這正是「按檔案數限速」和「最大併發數」的區別。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="kicker">Features</span>
+        <h2 class="title" data-i18n="features.title">一個傳輸核心，把常用的事做紮實</h2>
+        <p data-i18n="features.lead">從限速調度、斷點續傳到遠端檔案管理，全部圍繞「穩定地傳完」這件事。</p>
+      </div>
+
+      <div class="bento">
+        <article class="feat span-7 reveal">
+          <div class="icon"><svg class="ic"><use href="#i-gauge"/></svg></div>
+          <h3 data-i18n="feat1.title">按每秒檔案個數限速</h3>
+          <p data-i18n="feat1.desc">每個帳號獨立設定每秒檔案數、併發數、失敗重試與退避、排除規則。限速發生在調度層，協定與介面共用同一套約束。</p>
+          <div class="rate-viz" aria-hidden="true">
+            <div class="rate-row"><span data-i18n="bucket.sec1">第 1 秒</span><div class="rate-pills"><i>a.png</i><i>b.css</i><i>c.js</i></div></div>
+            <div class="rate-row"><span data-i18n="bucket.sec2">第 2 秒</span><div class="rate-pills"><i>d.html</i><i>e.ico</i><i>f.json</i></div></div>
+            <div class="rate-row rate-row-dim"><span data-i18n="bucket.sec3">第 3 秒</span><div class="rate-pills"><i>g.log</i><i class="retry" data-i18n="tag.retry">重試</i><i>h.txt</i></div></div>
+          </div>
+        </article>
+
+        <article class="feat span-5 reveal" style="--d:.06s">
+          <div class="icon"><svg class="ic"><use href="#i-resume"/></svg></div>
+          <h3 data-i18n="feat2.title">斷點續傳，重啟不丟佇列</h3>
+          <p data-i18n="feat2.desc"><code>.part</code> 暫存檔 + 原子改名；暫停不啟動新檔案，停止後從偏移繼續，傳輸進度落盤。</p>
+          <div class="resume-viz" aria-hidden="true">
+            <div class="resume-top"><span>index.html</span><em>66%</em></div>
+            <div class="resume-bar"><i></i></div>
+            <div class="resume-foot"><code>index.html.part</code><span>→</span><code>index.html</code></div>
+          </div>
+        </article>
+
+        <article class="feat span-4 reveal">
+          <div class="icon"><svg class="ic"><use href="#i-layers"/></svg></div>
+          <h3>FTP / FTPS / SFTP</h3>
+          <p data-i18n="feat3.desc">SFTP 支援私鑰登入與主機金鑰首次信任（tofu）；FTPS 憑證策略與 SFTP 主機金鑰策略相互隔離。</p>
+        </article>
+
+        <article class="feat span-4 reveal" style="--d:.06s">
+          <div class="icon"><svg class="ic"><use href="#i-columns"/></svg></div>
+          <h3 data-i18n="feat4.title">雙欄 · 多標籤 · 分組</h3>
+          <p data-i18n="feat4.desc">本機與遠端並排，支援 Ctrl/Cmd 多選、Shift 連選與全選；多連線標籤、帳號分組（≤3 層）與連線匯出。</p>
+        </article>
+
+        <article class="feat span-4 reveal" style="--d:.12s">
+          <div class="icon"><svg class="ic"><use href="#i-server"/></svg></div>
+          <h3 data-i18n="feat5.title">遠端檔案管理</h3>
+          <p data-i18n="feat5.desc">刪除、單檔下載、解壓、伺服器端打包、chmod；按伺服器實際能力自動置灰，命令走白名單模板與嚴格路徑校驗。</p>
+        </article>
+
+        <article class="feat span-4 reveal">
+          <div class="icon"><svg class="ic"><use href="#i-globe"/></svg></div>
+          <h3 data-i18n="feat6.title">代理支援</h3>
+          <p data-i18n="feat6.desc">跟隨系統代理，或手動設定 SOCKS4 / SOCKS5 / HTTP CONNECT 與繞過規則，並提供真實連通性測試。</p>
+        </article>
+
+        <article class="feat span-4 reveal" style="--d:.06s">
+          <div class="icon"><svg class="ic"><use href="#i-refresh"/></svg></div>
+          <h3 data-i18n="feat7.title">自動更新</h3>
+          <p data-i18n="feat7.desc">啟動靜默檢查，下載後校驗 SHA256，確認沒有活躍傳輸任務後替換自身並重啟；支援自訂更新源。</p>
+        </article>
+
+        <article class="feat span-4 reveal" style="--d:.12s">
+          <div class="icon"><svg class="ic"><use href="#i-terminal"/></svg></div>
+          <h3 data-i18n="feat8.title">命令列版，同一核心</h3>
+          <p data-i18n="feat8.desc">上傳、下載與遠端操作均可腳本化，與圖形介面共用同一套傳輸核心和校驗規則。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Steps -->
+  <section class="section section-soft" id="steps">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="kicker">Get started</span>
+        <h2 class="title" data-i18n="steps.title">三步開始傳檔案</h2>
+        <p data-i18n="steps.lead">儲存一次帳號，之後點「連線」就回到你上次待的目錄。</p>
+      </div>
+
+      <ol class="steps">
+        <li class="step reveal">
+          <span class="step-no">01</span>
+          <h3 data-i18n="step1.title">填帳號並儲存</h3>
+          <p data-i18n="step1.desc">主機、連接埠、協定、使用者名稱密碼；本機/遠端目錄、每秒檔案數、併發、重試、斷點續傳和排除規則都跟著帳號儲存。</p>
+          <div class="step-mock" aria-hidden="true">
+            <span><span data-i18n="mock.protocol">協定</span> <b>SFTP</b></span><span><span data-i18n="mock.perSec">每秒</span> <b>3</b> <span data-i18n="mock.files">個</span></span><span><span data-i18n="mock.workers">併發</span> <b>4</b></span>
+          </div>
+        </li>
+        <li class="step reveal" style="--d:.08s">
+          <span class="step-no">02</span>
+          <h3 data-i18n="step2.title">點「連線」</h3>
+          <p data-i18n="step2.desc">按帳號設定回到本機與遠端目錄，不用每次從根目錄重新找；目錄被刪時自動退回根目錄並寫日誌。</p>
+          <div class="step-mock" aria-hidden="true">
+            <span><span data-i18n="mock.local">本機</span> <b>D:\dist</b></span><span><span data-i18n="mock.remote">遠端</span> <b>/www/wwwroot/site</b></span>
+          </div>
+        </li>
+        <li class="step reveal" style="--d:.16s">
+          <span class="step-no">03</span>
+          <h3 data-i18n="step3.title">選檔案 →「上傳選取」</h3>
+          <p data-i18n="step3.desc">檔案進入底部佇列開始傳；傳完自動出佇列，失敗項保留並顯示原因，可暫停、停止、重試。</p>
+          <div class="step-mock" aria-hidden="true">
+            <span><span data-i18n="mock.queue">佇列</span> <b data-i18n="mock.queueResult">9 完成 · 1 失敗</b></span><span data-i18n="mock.pauseRetry">可暫停 / 重試</span>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Download -->
+  <section class="download" id="download">
+    <div class="wrap">
+      <div class="sec-head sec-head-dark reveal">
+        <span class="kicker">Download</span>
+        <h2 class="title" data-i18n="download.title">下載 goftp</h2>
+        <p data-i18n="download.lead">目前版本 v1.1.0 · 三個平台均支援應用內自動更新。</p>
+      </div>
+
+      <div class="dl-grid">
+        <article class="dl-card dl-primary reveal">
+          <div class="dl-top">
+            <span class="os-glyph"><svg class="ic"><use href="#i-windows"/></svg></span>
+            <span class="dl-badge" data-i18n="dl.badge">推薦</span>
+          </div>
+          <h3>Windows</h3>
+          <p class="dl-file"><code>goftp.exe</code><span data-i18n="dl.win.file">15.3 MB · 綠色單檔</span></p>
+          <p class="dl-note" data-i18n="dl.win.note">雙擊即用，無需安裝；首次執行可能被 SmartScreen 提示。</p>
+          <a class="btn btn-light" href="https://github.com/xiaotuni/ftp-go/releases/latest/download/goftp.exe" data-download data-channel="win" data-version="1.1.0">
+            <svg class="ic"><use href="#i-download"/></svg>
+            <span data-i18n="dl.win.btn">下載 Windows 版</span>
+          </a>
+        </article>
+
+        <article class="dl-card reveal" style="--d:.07s">
+          <div class="dl-top">
+            <span class="os-glyph os-mono">⌘</span>
+          </div>
+          <h3>macOS</h3>
+          <p class="dl-file"><code>goftp-darwin-amd64.tar.gz</code><span>6.1 MB</span></p>
+          <p class="dl-note" data-i18n="dl.mac.note">解壓得到 <code>goftp.app</code>，拖入「應用程式」。自動更新會替換整個 app，需對目錄有寫入權限。</p>
+          <a class="btn btn-outline-light" href="https://github.com/xiaotuni/ftp-go/releases/latest/download/goftp-darwin-amd64.tar.gz" data-download data-channel="darwin" data-version="1.1.0">
+            <svg class="ic"><use href="#i-download"/></svg>
+            <span data-i18n="dl.mac.btn">下載 macOS 版</span>
+          </a>
+        </article>
+
+        <article class="dl-card reveal" style="--d:.14s">
+          <div class="dl-top">
+            <span class="os-glyph os-mono">$_</span>
+          </div>
+          <h3>Linux</h3>
+          <p class="dl-file"><code>goftp-linux-amd64.tar.gz</code><span data-i18n="dl.linux.file">含 Ubuntu 24.04 相容函式庫</span></p>
+          <p class="dl-note" data-i18n="dl.linux.note">需 glibc ≥ 2.35（Ubuntu 22.04 / Debian 12+）。包內 <code>deps/</code> 附帶 Ubuntu 24.04 所需的 WebKitGTK 4.0 執行函式庫。</p>
+          <a class="btn btn-outline-light" href="https://github.com/xiaotuni/ftp-go/releases/latest/download/goftp-linux-amd64.tar.gz" data-download data-channel="linux" data-version="1.1.0">
+            <svg class="ic"><use href="#i-download"/></svg>
+            <span data-i18n="dl.linux.btn">下載 Linux 版</span>
+          </a>
+        </article>
+      </div>
+
+      <div class="first-run reveal">
+        <h3 data-i18n="firstrun.title">首次執行提示</h3>
+        <div class="first-run-grid">
+          <div>
+            <b>Windows</b>
+            <p data-i18n="firstrun.win">exe 尚未簽章，SmartScreen 可能彈出藍色攔截頁：點<strong>「更多資訊 → 仍要執行」</strong>即可。</p>
+          </div>
+          <div>
+            <b>macOS</b>
+            <p data-i18n="firstrun.mac">未公證的 app 首次開啟可能被 Gatekeeper 攔下：到<strong>「系統設定 → 隱私權與安全性」</strong>點「仍要開啟」，或右鍵 app 選擇「開啟」。</p>
+          </div>
+          <div>
+            <b>Linux</b>
+            <p data-i18n="firstrun.linux">Ubuntu 24.04+ 解壓後執行 <code>sudo apt install -y libgtk-3-0 ./deps/*.deb</code>；Ubuntu 22.04 執行 <code>sudo apt install libgtk-3-0 libwebkit2gtk-4.0-37</code>，然後 <code>chmod +x goftp &amp;&amp; ./goftp</code>（Fedora：<code>gtk3 webkit2gtk4.0</code>）。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="dl-links reveal">
+        <a href="https://github.com/xiaotuni/ftp-go/releases" target="_blank" rel="noopener" data-i18n="dl.all">全部版本與更新紀錄 <svg class="ic"><use href="#i-external"/></svg></a>
+        <a href="https://gitlab.com/xiaotuni/ftp-go/-/releases" target="_blank" rel="noopener" data-i18n="dl.gitlab">GitLab 鏡像下載 <svg class="ic"><use href="#i-external"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Security -->
+  <section class="section" id="security">
+    <div class="wrap sec-grid">
+      <div class="reveal">
+        <span class="kicker">Privacy &amp; security</span>
+        <h2 class="title" data-i18n="security.title">密碼加密落盤，資料只留在本機</h2>
+        <p class="sec-lead" data-i18n="security.lead">沒有帳號體系、沒有雲端中轉、沒有廣告與遙測。連線資訊和傳輸進度只儲存在這台電腦上。</p>
+        <ul class="checks">
+          <li>
+            <svg class="ic"><use href="#i-lock"/></svg>
+            <div><b data-i18n="sec1.title">密碼與私鑰口令不以明文落盤</b><span data-i18n="sec1.desc">Windows 使用系統 DPAPI（綁定目前使用者帳戶）；macOS / Linux 使用機器特徵派生金鑰 + AES-256-GCM。</span></div>
+          </li>
+          <li>
+            <svg class="ic"><use href="#i-shield"/></svg>
+            <div><b data-i18n="sec2.title">遠端命令白名單</b><span data-i18n="sec2.desc">介面只把檔案名稱、目錄名稱、格式傳給後端；後端用固定白名單模板 + POSIX 轉義構造命令，並拒絕 <code>..</code>、絕對路徑與控制字元。</span></div>
+          </li>
+          <li>
+            <svg class="ic"><use href="#i-server"/></svg>
+            <div><b data-i18n="sec3.title">SFTP 主機金鑰首次信任</b><span data-i18n="sec3.desc">首次連線記錄伺服器公鑰到 <code>known_hosts</code>，之後嚴格比對，換金鑰直接拒絕並提示。</span></div>
+          </li>
+          <li>
+            <svg class="ic"><use href="#i-refresh"/></svg>
+            <div><b data-i18n="sec4.title">更新包 SHA256 校驗</b><span data-i18n="sec4.desc">下載完成先校驗雜湊，且確認沒有活躍傳輸任務後才替換自身。</span></div>
+          </li>
+        </ul>
+        <p class="sec-warn" data-i18n="security.warn">注意：「匯出連線 JSON」會產生包含明文密碼的完整備份，請妥善保管匯出檔案。</p>
+      </div>
+
+      <div class="store-card reveal" style="--d:.08s" aria-label="本機設定目錄示意">
+        <div class="store-head">
+          <span class="store-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span data-i18n="store.head">本機設定目錄</span>
+          <code>%AppData%\ftpgo\</code>
+        </div>
+        <pre class="store-tree"><span class="t-dir">%AppData%\ftpgo\</span>
+├─ <span class="t-file">profiles.json</span>    <span class="t-note" data-i18n="store.tree1">DPAPI / AES-256-GCM 加密</span>
+├─ <span class="t-file">library.json</span>     <span class="t-note" data-i18n="store.tree2">帳號分組</span>
+├─ <span class="t-file">settings.json</span>    <span class="t-note" data-i18n="store.tree3">代理設定</span>
+├─ <span class="t-file">known_hosts</span>      <span class="t-note" data-i18n="store.tree4">SFTP 主機金鑰</span>
+└─ <span class="t-file" data-i18n="store.treeFile5">state-&lt;帳號&gt;.json</span> <span class="t-note" data-i18n="store.tree5">斷點續傳進度</span></pre>
+        <div class="store-chips">
+          <span data-i18n="store.chip1">系統 DPAPI</span><span>AES-256-GCM</span><span data-i18n="store.chip2">本機儲存</span><span data-i18n="store.chip3">無遙測</span><span data-i18n="store.chip4">命令白名單</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLI -->
+  <section class="section section-soft" id="cli">
+    <div class="wrap cli-grid">
+      <div class="reveal">
+        <span class="kicker">Terminal</span>
+        <h2 class="title" data-i18n="cli.title">同一套核心，也能寫進腳本</h2>
+        <p class="sec-lead" data-i18n="cli.lead">命令列版適合放進腳本、排程任務或 CI。上傳、下載、刪除、解壓、打包、chmod 都走與介面相同的傳輸核心與路徑校驗。</p>
+        <ul class="cli-points">
+          <li><code>-dry-run</code> <span data-i18n="cli.point1">只印出傳輸計畫，不動檔案</span></li>
+          <li><code>-op probe / delete / extract / chmod / pack</code> <span data-i18n="cli.point2">遠端管理</span></li>
+          <li><span data-i18n="cli.point3">預設不檢查更新；需要時設</span> <code>FTPGO_CHECK_UPDATE=1</code></li>
+        </ul>
+        <p class="cli-note" data-i18n="cli.note">命令列版隨原始碼建置：<code>npm run build:cli</code> 產出 <code>dist/ftpgo.exe</code>，完整參數見 <code>ftpgo.exe -h</code>。</p>
+      </div>
+
+      <div class="terminal reveal" style="--d:.08s">
+        <div class="term-head">
+          <span class="store-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="term-title">cmd — ftpgo.exe</span>
+          <button class="copy-btn" type="button" data-copy="#cli-code" aria-label="複製命令列範例">
+            <svg class="ic"><use href="#i-copy"/></svg><span class="copy-label" data-i18n="ui.copy">複製</span>
+          </button>
+        </div>
+<pre class="term-body" id="cli-code"><span class="c-prompt">$</span> ftpgo.exe -host ftp.example.com -user bob -pass secret ^
+    -mode upload -local D:\dist -remote /www/wwwroot/site ^
+    -rate 3 -workers 4
+
+<span class="c-ok" data-i18n="cli.comment1"># 每秒最多啟動 3 個檔案，4 條連線</span>
+
+<span class="c-prompt">$</span> ftpgo.exe -protocol sftp -host sftp.example.com -user bob ^
+    -op extract -dest release /www/site.tar.gz
+
+<span class="c-ok" data-i18n="cli.comment2"># 先加 -dry-run 可以只看計畫，不動伺服器</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq">
+    <div class="wrap faq-grid">
+      <div class="sec-head reveal">
+        <span class="kicker">FAQ</span>
+        <h2 class="title" data-i18n="faq.title">常見問題</h2>
+        <p data-i18n="faq.lead">沒找到答案？到 <a class="text-link" href="https://github.com/xiaotuni/ftp-go/issues" target="_blank" rel="noopener">GitHub Issues</a> 提問，或發郵件到 <a class="text-link" href="mailto:xiaotuni@gmail.com">xiaotuni@gmail.com</a>。</p>
+      </div>
+
+      <div class="faq-list reveal" style="--d:.06s">
+        <details open>
+          <summary data-i18n="faq.q1">goftp 和常見 FTP 用戶端有什麼不同？<svg class="ic"><use href="#i-chevron"/></svg></summary>
+          <p data-i18n="faq.a1">常見用戶端按頻寬（KB/s）限速；goftp 的核心是「每秒最多啟動幾個檔案」的令牌桶調度，並把失敗重試計入配額。除此之外，它提供帳號檔案、斷點續傳、雙欄多標籤與 SFTP 遠端檔案管理，適合伺服器寫入限頻和海量小檔案場景。</p>
+        </details>
+        <details>
+          <summary data-i18n="faq.q2">Windows 提示「已保護你的電腦」怎麼辦？<svg class="ic"><use href="#i-chevron"/></svg></summary>
+          <p data-i18n="faq.a2">exe 未做程式碼簽章，SmartScreen 會攔截一次。點擊「更多資訊 → 仍要執行」即可。校驗下載完整性可對照 Release 頁面給出的 SHA256。</p>
+        </details>
+        <details>
+          <summary data-i18n="faq.q3">macOS 打不開 / 提示無法驗證開發者？<svg class="ic"><use href="#i-chevron"/></svg></summary>
+          <p data-i18n="faq.a3">應用未公證。在「系統設定 → 隱私權與安全性」中點「仍要開啟」，或按住 Control 點擊 app 選擇「開啟」。自動更新替換的是整個 <code>goftp.app</code>，請把它放在有寫入權限的位置（如「應用程式」）。</p>
+        </details>
+        <details>
+          <summary data-i18n="faq.q4">Linux 啟動失敗，提示缺少函式庫？<svg class="ic"><use href="#i-chevron"/></svg></summary>
+          <p data-i18n="faq.a4">需要 glibc ≥ 2.35（Ubuntu 22.04 / Debian 12 及以上）。<strong>Ubuntu 24.04+</strong> 官方源已移除 WebKitGTK 4.0，請安裝壓縮包內附帶的相容函式庫：<code>sudo apt install -y libgtk-3-0 ./deps/*.deb</code>；<strong>Ubuntu 22.04 / Debian 12</strong> 執行 <code>sudo apt install libgtk-3-0 libwebkit2gtk-4.0-37</code>（Fedora：<code>sudo dnf install gtk3 webkit2gtk4.0</code>）。裝完 <code>chmod +x goftp &amp;&amp; ./goftp</code>。切勿用 4.1 函式庫做軟鏈替代，ABI 不相容。</p>
+        </details>
+        <details>
+          <summary data-i18n="faq.q5">帳號密碼存在哪裡？安全嗎？<svg class="ic"><use href="#i-chevron"/></svg></summary>
+          <p data-i18n="faq.a5">儲存在本機 <code>%AppData%\ftpgo\profiles.json</code>，密碼與私鑰口令加密落盤（Windows DPAPI；macOS / Linux 為機器派生金鑰 + AES-256-GCM），不上傳雲端。注意「匯出連線 JSON」是包含明文密碼的完整備份，請妥善保管。</p>
+        </details>
+        <details>
+          <summary data-i18n="faq.q6">軟體免費嗎？可以商用嗎？<svg class="ic"><use href="#i-chevron"/></svg></summary>
+          <p data-i18n="faq.a6">閉源軟體，<strong>免費供個人與非商業使用</strong>；商業授權請聯絡 <a href="mailto:xiaotuni@gmail.com">xiaotuni@gmail.com</a>。</p>
+        </details>
+        <details>
+          <summary data-i18n="faq.q7">如何更新？可以自己指定更新源嗎？<svg class="ic"><use href="#i-chevron"/></svg></summary>
+          <p data-i18n="faq.a7">啟動 5 秒後靜默檢查一次，也可在「關於 → 檢查更新」手動觸發。下載後校驗 SHA256，無活躍傳輸任務時替換並重啟。更新設定裡可以填自訂更新源，失敗會自動回退到內建 GitHub / GitLab。</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="#top">
+        <img src="../assets/icon.png" alt="" width="30" height="30">
+        <span>goftp</span>
+      </a>
+      <p data-i18n="footer.desc">按「每秒檔案個數」限速的 FTP / FTPS / SFTP 桌上型傳輸工具。</p>
+      <p class="footer-license" data-i18n="footer.license">閉源軟體 · 免費供個人與非商業使用<br>商業授權請聯絡 <a href="mailto:xiaotuni@gmail.com">xiaotuni@gmail.com</a></p>
+    </div>
+
+    <nav class="footer-col" aria-label="產品連結">
+      <h3 data-i18n="footer.product">產品</h3>
+      <a href="#features" data-i18n="footer.feat">功能特性</a>
+      <a href="#download" data-i18n="nav.download">下載</a>
+      <a href="#security" data-i18n="footer.security">資料安全</a>
+      <a href="#cli" data-i18n="footer.cli">命令列版</a>
+      <a href="#faq" data-i18n="nav.faq">常見問題</a>
+    </nav>
+
+    <nav class="footer-col" aria-label="外部連結">
+      <h3 data-i18n="footer.links">連結</h3>
+      <a href="https://github.com/xiaotuni/ftp-go" target="_blank" rel="noopener" data-i18n="footer.github">GitHub 儲存庫 <svg class="ic"><use href="#i-external"/></svg></a>
+      <a href="https://github.com/xiaotuni/ftp-go/releases" target="_blank" rel="noopener" data-i18n="footer.releases">版本紀錄 <svg class="ic"><use href="#i-external"/></svg></a>
+      <a href="https://github.com/xiaotuni/ftp-go/issues" target="_blank" rel="noopener" data-i18n="footer.issues">問題回饋 <svg class="ic"><use href="#i-external"/></svg></a>
+      <a href="https://gitlab.com/xiaotuni/ftp-go/-/releases" target="_blank" rel="noopener" data-i18n="footer.gitlab">GitLab 鏡像 <svg class="ic"><use href="#i-external"/></svg></a>
+    </nav>
+
+    <div class="footer-donate">
+      <h3 data-i18n="footer.donate">請作者喝杯咖啡</h3>
+      <div class="qr-row">
+        <figure><img src="../assets/wechat-pay.png" alt="微信打賞二維碼" width="112" height="112"><figcaption data-i18n="footer.wechat">微信</figcaption></figure>
+        <figure><img src="../assets/alipay-pay.png" alt="支付寶打賞二維碼" width="112" height="112"><figcaption data-i18n="footer.alipay">支付寶</figcaption></figure>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap footer-bottom">
+    <span>© <span id="year">2026</span> xiaotuni · goftp v1.1.0</span>
+    <span data-i18n="footer.static">本站為純靜態頁面，託管於 GitHub Pages</span>
+  </div>
+</footer>
+
+<dialog class="shot-dialog" id="shot-dialog" aria-label="介面截圖預覽">
+  <form method="dialog">
+    <button class="dialog-close" type="submit" aria-label="關閉預覽"><svg class="ic"><use href="#i-close"/></svg></button>
+  </form>
+  <img src="../assets/screenshot.png" alt="goftp 介面截圖大圖" width="1080" height="675">
+</dialog>
+
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

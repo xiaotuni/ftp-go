@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>goftp — FTP / FTPS / SFTP Client Rate-Limited by Files per Second</title>
+  <meta name="description" content="goftp is a desktop FTP / FTPS / SFTP client rate-limited by files per second, built for bulk small-file uploads, server-side write throttling and CDN origin throttling. Resume transfers, dual-pane multi-tab browsing, remote file management, proxy support and a CLI version. Free for personal use on Windows, macOS and Linux.">
+  <meta name="keywords" content="goftp,FTP client,FTPS,SFTP,files per second rate limit,bulk small file upload,resume transfer,batch upload tool,file transfer">
+  <meta name="theme-color" content="#1465e8">
+  <link rel="canonical" href="https://goftp.xiaotuni.cn/en/">
+  <link rel="alternate" hreflang="zh-CN" href="https://goftp.xiaotuni.cn/">
+  <link rel="alternate" hreflang="zh-Hant-TW" href="https://goftp.xiaotuni.cn/zh-TW/">
+  <link rel="alternate" hreflang="en" href="https://goftp.xiaotuni.cn/en/">
+  <link rel="alternate" hreflang="x-default" href="https://goftp.xiaotuni.cn/">
+  <link rel="icon" href="../assets/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="../assets/icon.png">
+  <link rel="apple-touch-icon" href="../assets/icon.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="goftp">
+  <meta property="og:title" content="goftp — FTP / FTPS / SFTP Client Rate-Limited by Files per Second">
+  <meta property="og:description" content="When the bottleneck is not bandwidth but how many files your server can write per second, a token bucket admits transfers by file count — and failed retries count toward the quota too.">
+  <meta property="og:url" content="https://goftp.xiaotuni.cn/en/">
+  <meta property="og:image" content="https://goftp.xiaotuni.cn/assets/screenshot.png">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="stylesheet" href="../assets/style.css">
+  <!-- 匿名下载/启动统计：仅记版本、系统与随机匿名 ID，不含任何文件信息；失败不影响下载 -->
+  <script defer src="https://stats.xiaotuni.cn/track.js"
+          data-endpoint="https://stats.xiaotuni.cn/api/event"
+          data-site="goftp" data-version="1.1.0"></script>
+  <noscript><style>.reveal{opacity:1}</style></noscript>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "goftp",
+    "description": "Desktop FTP / FTPS / SFTP transfer tool rate-limited by files per second, built for bulk small files and server-side write throttling.",
+    "operatingSystem": "Windows, macOS, Linux",
+    "applicationCategory": "UtilitiesApplication",
+    "softwareVersion": "1.1.0",
+    "downloadUrl": "https://github.com/xiaotuni/ftp-go/releases/latest",
+    "softwareHelp": "https://github.com/xiaotuni/ftp-go/issues",
+    "author": { "@type": "Person", "name": "xiaotuni", "email": "xiaotuni@gmail.com" },
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" }
+  }
+  </script>
+</head>
+<body data-locale="en">
+
+<svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5.5-5.5L19 12l-5.5 5.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5.5 12.5 4.2 4.2L18.5 7.5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5.5 5.8v5.5c0 4.3 2.8 8 6.5 9.5 3.7-1.5 6.5-5.2 6.5-9.5V5.8L12 3Z"/><path d="m9.2 11.8 2 2 3.6-3.8"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.5 17.5a8.5 8.5 0 1 1 15 0"/><path d="M12 13.5 16 9.3"/><circle cx="12" cy="14.5" r="1.6"/></symbol>
+  <symbol id="i-resume" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4.5h-4.5"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 8.5 4.5L12 12 3.5 7.5 12 3Z"/><path d="m4 12 8 4.3 8-4.3"/><path d="m4 16.5 8 4.3 8-4.3"/></symbol>
+  <symbol id="i-columns" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="7" height="15" rx="1.6"/><rect x="13.5" y="4.5" width="7" height="15" rx="1.6"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="1.8"/><rect x="4" y="13" width="16" height="7" rx="1.8"/><path d="M7.5 7.5h.01M7.5 16.5h.01M11 7.5h5M11 16.5h5"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.3 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.3-3.6-8.5s1.2-6.1 3.6-8.5Z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 11A7.8 7.8 0 0 0 5.6 7.4M4.5 13a7.8 7.8 0 0 0 13.9 3.6"/><path d="M4.5 4.5v3.6h3.6M19.5 19.5v-3.6h-3.6"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="m7.2 9.5 3 2.7-3 2.7M12.5 15h4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6.2a1.7 1.7 0 0 0-1.7-1.7H6.2a1.7 1.7 0 0 0-1.7 1.7v7.6a1.7 1.7 0 0 0 1.7 1.7h2.3"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M10 6H6.5A2.5 2.5 0 0 0 4 8.5v9A2.5 2.5 0 0 0 6.5 20h9a2.5 2.5 0 0 0 2.5-2.5V14"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-windows" viewBox="0 0 24 24" class="fill-ic"><path d="M3 4.9 10.4 3.9v7.5H3V4.9Zm8.4-1.2L21 2.1v9.3h-9.6V3.7ZM3 12.8h7.4v7.3L3 19.1v-6.3Zm8.4 0H21v9l-9.6-1.3v-7.7Z"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24" class="fill-ic"><path d="M12 1.8a10.2 10.2 0 0 0-3.2 19.9c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 3 .8.1-.7.4-1.1.6-1.4-2.3-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .9-.3 2.8 1a9.7 9.7 0 0 1 5.1 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10.2 10.2 0 0 0 12 1.8Z"/></symbol>
+</svg>
+
+<a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="brand" href="#top" aria-label="goftp home">
+      <img src="../assets/icon.png" alt="" width="30" height="30">
+      <span>goftp</span>
+    </a>
+    <nav class="nav" id="site-nav" aria-label="Main navigation">
+      <a href="#why" data-i18n="nav.why">Why goftp</a>
+      <a href="#features" data-i18n="nav.features">Features</a>
+      <a href="#steps" data-i18n="nav.steps">Get started</a>
+      <a href="#download" data-i18n="nav.download">Download</a>
+      <a href="#cli" data-i18n="nav.cli">CLI</a>
+      <a href="#faq" data-i18n="nav.faq">FAQ</a>
+    </nav>
+    <div class="header-cta">
+      <div class="lang-switch" role="group" aria-label="语言 / Language" data-lang-switch>
+        <a href="../" data-locale="zh-CN" lang="zh-CN" hreflang="zh-CN">简</a>
+        <a href="../zh-TW/" data-locale="zh-TW" lang="zh-Hant-TW" hreflang="zh-Hant-TW">繁</a>
+        <a href="../en/" data-locale="en" class="active" aria-current="page" lang="en" hreflang="en">EN</a>
+      </div>
+      <a class="icon-btn" href="https://github.com/xiaotuni/ftp-go" target="_blank" rel="noopener" aria-label="GitHub repository">
+        <svg class="ic"><use href="#i-github"/></svg>
+      </a>
+      <a class="btn btn-primary btn-sm" href="https://github.com/xiaotuni/ftp-go/releases/latest/download/goftp.exe" data-download data-channel="header" data-version="1.1.0">
+        <svg class="ic"><use href="#i-download"/></svg>
+        <span data-i18n="nav.download">Download</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="site-nav">
+        <svg class="ic ic-menu"><use href="#i-menu"/></svg>
+        <svg class="ic ic-close"><use href="#i-close"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- Hero -->
+  <section class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pulse-dot"></span> goftp v1.1.0 · Windows / macOS / Linux</p>
+        <h1 data-i18n="hero.title">Desktop transfers rate-limited by <span class="grad">files per second</span></h1>
+        <p class="lede" data-i18n="hero.lede">A dual-pane client for <strong>FTP / FTPS / SFTP</strong>. When the bottleneck is not bandwidth but how many files your server can write per second, a token bucket admits transfers by file count — <strong>failed retries count toward the quota too</strong>.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="https://github.com/xiaotuni/ftp-go/releases/latest/download/goftp.exe" data-download data-channel="hero" data-version="1.1.0">
+            <svg class="ic"><use href="#i-download"/></svg>
+            <span data-i18n="dl.win.btn">Download for Windows</span>
+            <span class="btn-meta">v1.1.0 · 15.3 MB</span>
+          </a>
+          <a class="btn btn-ghost btn-lg" href="#download" data-i18n="hero.allPlatforms">See all platforms</a>
+        </div>
+        <ul class="hero-points">
+          <li><svg class="ic"><use href="#i-check"/></svg> <span data-i18n="hero.point1">Single portable executable, no install</span></li>
+          <li><svg class="ic"><use href="#i-check"/></svg> <span data-i18n="hero.point2">In-app automatic updates (SHA256 verified)</span></li>
+          <li><svg class="ic"><use href="#i-check"/></svg> <span data-i18n="hero.point3">Free for personal and non-commercial use</span></li>
+        </ul>
+      </div>
+
+      <div class="hero-visual">
+        <div class="shot-wrap">
+          <div class="shot-glow" aria-hidden="true"></div>
+          <button class="shot" type="button" id="shot-open" aria-label="Enlarge goftp interface screenshot">
+            <img src="../assets/screenshot.png" alt="goftp dual-pane interface: local files on the left, remote directory on the right, upload queue at the bottom" width="1080" height="675">
+          </button>
+          <div class="shot-chip chip-a"><span class="chip-dot"></span><span data-i18n="hero.chipA">Token bucket · up to 3 files / second</span></div>
+          <div class="shot-chip chip-b" data-i18n="hero.chipB">Resume · <code>.part</code> → atomic rename</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why -->
+  <section class="section section-soft" id="why">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="kicker">Why goftp</span>
+        <h2 class="title" data-i18n="why.title">Bandwidth throttling cannot fix a files-per-second limit</h2>
+        <p data-i18n="why.lead">Conventional FTP clients measure speed in KB/s. Real bottlenecks are often file count: server-side rate limits, disk queues, inode quotas. goftp turns "at most N files started per second" into a token bucket.</p>
+      </div>
+
+      <div class="cases">
+        <article class="case reveal">
+          <span class="case-no">01</span>
+          <h3 data-i18n="why.case1.title">Server limits writes per second</h3>
+          <p class="case-pain"><span class="tag tag-bad" data-i18n="tag.bandwidth">Bandwidth only</span><span data-i18n="why.case1.pain">Opening many connections saturates it immediately, triggering throttling and repeated retry errors.</span></p>
+          <p class="case-fix"><span class="tag tag-good">goftp</span><span data-i18n="why.case1.fix">Starts at most N files per second, staying under the cap without triggering rate limits.</span></p>
+        </article>
+        <article class="case reveal" style="--d:.06s">
+          <span class="case-no">02</span>
+          <h3 data-i18n="why.case2.title">Uploading tens to hundreds of thousands of small files</h3>
+          <p class="case-pain"><span class="tag tag-bad" data-i18n="tag.bandwidth">Bandwidth only</span><span data-i18n="why.case2.pain">Instantly floods the disk queue and inodes, stalling both foreground and background work.</span></p>
+          <p class="case-fix"><span class="tag tag-good">goftp</span><span data-i18n="why.case2.fix">Controlled rate with retries counted toward the quota, so failure storms cannot bypass the limit.</span></p>
+        </article>
+        <article class="case reveal" style="--d:.12s">
+          <span class="case-no">03</span>
+          <h3 data-i18n="why.case3.title">Switching between many sites and accounts</h3>
+          <p class="case-pain"><span class="tag tag-bad" data-i18n="tag.manual">Manual re-entry</span><span data-i18n="why.case3.pain">Every account switch means re-entering protocol, directories, rate limit and concurrency.</span></p>
+          <p class="case-fix"><span class="tag tag-good">goftp</span><span data-i18n="why.case3.fix">Each account profile stores its rate, concurrency, directories and exclusion rules, with groups and export.</span></p>
+        </article>
+      </div>
+
+      <div class="bucket-note reveal">
+        <div class="bucket-visual" aria-hidden="true">
+          <div class="bucket-row"><span class="bucket-sec" data-i18n="bucket.sec1">Second 1</span><span class="token"></span><span class="token"></span><span class="token"></span><span class="bucket-arrow">→</span><span class="bucket-files" data-i18n="bucket.files3">Start 3 files</span></div>
+          <div class="bucket-row"><span class="bucket-sec" data-i18n="bucket.sec2">Second 2</span><span class="token"></span><span class="token"></span><span class="token"></span><span class="bucket-arrow">→</span><span class="bucket-files" data-i18n="bucket.files3">Start 3 files</span></div>
+          <div class="bucket-row"><span class="bucket-sec" data-i18n="bucket.retry">Failed retry</span><span class="token token-warn"></span><span class="bucket-arrow">→</span><span class="bucket-files" data-i18n="bucket.retryNote">Uses 1 token as well</span></div>
+        </div>
+        <p data-i18n="why.bucketNote">A token is taken <strong>right before each file starts transferring</strong> — that is the difference between rate limiting by file count and setting a maximum concurrency.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="kicker">Features</span>
+        <h2 class="title" data-i18n="features.title">One transfer core, built to do the essentials well</h2>
+        <p data-i18n="features.lead">From scheduling and resume to remote file management, everything serves one goal: getting the transfer finished reliably.</p>
+      </div>
+
+      <div class="bento">
+        <article class="feat span-7 reveal">
+          <div class="icon"><svg class="ic"><use href="#i-gauge"/></svg></div>
+          <h3 data-i18n="feat1.title">Rate-limited by files per second</h3>
+          <p data-i18n="feat1.desc">Set files per second, concurrency, retry with backoff and exclusion rules per account. Throttling lives in the scheduler, shared by every protocol and the UI.</p>
+          <div class="rate-viz" aria-hidden="true">
+            <div class="rate-row"><span data-i18n="bucket.sec1">Second 1</span><div class="rate-pills"><i>a.png</i><i>b.css</i><i>c.js</i></div></div>
+            <div class="rate-row"><span data-i18n="bucket.sec2">Second 2</span><div class="rate-pills"><i>d.html</i><i>e.ico</i><i>f.json</i></div></div>
+            <div class="rate-row rate-row-dim"><span data-i18n="bucket.sec3">Second 3</span><div class="rate-pills"><i>g.log</i><i class="retry" data-i18n="tag.retry">Retry</i><i>h.txt</i></div></div>
+          </div>
+        </article>
+
+        <article class="feat span-5 reveal" style="--d:.06s">
+          <div class="icon"><svg class="ic"><use href="#i-resume"/></svg></div>
+          <h3 data-i18n="feat2.title">Resumable, queue survives restarts</h3>
+          <p data-i18n="feat2.desc"><code>.part</code> temp files plus atomic rename; pausing starts no new files, stopping resumes from the byte offset, and progress is persisted to disk.</p>
+          <div class="resume-viz" aria-hidden="true">
+            <div class="resume-top"><span>index.html</span><em>66%</em></div>
+            <div class="resume-bar"><i></i></div>
+            <div class="resume-foot"><code>index.html.part</code><span>→</span><code>index.html</code></div>
+          </div>
+        </article>
+
+        <article class="feat span-4 reveal">
+          <div class="icon"><svg class="ic"><use href="#i-layers"/></svg></div>
+          <h3>FTP / FTPS / SFTP</h3>
+          <p data-i18n="feat3.desc">SFTP supports private-key login and host key trust-on-first-use (tofu); FTPS certificate policy and SFTP host key policy are kept separate.</p>
+        </article>
+
+        <article class="feat span-4 reveal" style="--d:.06s">
+          <div class="icon"><svg class="ic"><use href="#i-columns"/></svg></div>
+          <h3 data-i18n="feat4.title">Dual pane · Multi-tab · Groups</h3>
+          <p data-i18n="feat4.desc">Local and remote side by side, with Ctrl/Cmd multi-select, Shift range select and Select All; multiple connection tabs, account groups (up to 3 levels) and connection export.</p>
+        </article>
+
+        <article class="feat span-4 reveal" style="--d:.12s">
+          <div class="icon"><svg class="ic"><use href="#i-server"/></svg></div>
+          <h3 data-i18n="feat5.title">Remote file management</h3>
+          <p data-i18n="feat5.desc">Delete, single-file download, extract, server-side packing and chmod; options are disabled according to real server capabilities, and commands use whitelist templates with strict path validation.</p>
+        </article>
+
+        <article class="feat span-4 reveal">
+          <div class="icon"><svg class="ic"><use href="#i-globe"/></svg></div>
+          <h3 data-i18n="feat6.title">Proxy support</h3>
+          <p data-i18n="feat6.desc">Follow the system proxy or configure SOCKS4 / SOCKS5 / HTTP CONNECT with bypass rules, plus a real connectivity test.</p>
+        </article>
+
+        <article class="feat span-4 reveal" style="--d:.06s">
+          <div class="icon"><svg class="ic"><use href="#i-refresh"/></svg></div>
+          <h3 data-i18n="feat7.title">Automatic updates</h3>
+          <p data-i18n="feat7.desc">Silent check on startup, SHA256 verification before install, self-replace and restart only when no transfer is active; custom update sources supported.</p>
+        </article>
+
+        <article class="feat span-4 reveal" style="--d:.12s">
+          <div class="icon"><svg class="ic"><use href="#i-terminal"/></svg></div>
+          <h3 data-i18n="feat8.title">CLI with the same core</h3>
+          <p data-i18n="feat8.desc">Uploads, downloads and remote operations are scriptable, sharing the same transfer core and validation rules as the GUI.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Steps -->
+  <section class="section section-soft" id="steps">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="kicker">Get started</span>
+        <h2 class="title" data-i18n="steps.title">Start transferring in three steps</h2>
+        <p data-i18n="steps.lead">Save an account once; from then on, clicking Connect returns you to the folders you were using.</p>
+      </div>
+
+      <ol class="steps">
+        <li class="step reveal">
+          <span class="step-no">01</span>
+          <h3 data-i18n="step1.title">Enter and save your account</h3>
+          <p data-i18n="step1.desc">Host, port, protocol and credentials; local/remote directories, files per second, concurrency, retries, resume and exclusion rules are all saved with the account.</p>
+          <div class="step-mock" aria-hidden="true">
+            <span><span data-i18n="mock.protocol">Protocol</span> <b>SFTP</b></span><span><span data-i18n="mock.perSec">Per sec</span> <b>3</b> <span data-i18n="mock.files">files</span></span><span><span data-i18n="mock.workers">Workers</span> <b>4</b></span>
+          </div>
+        </li>
+        <li class="step reveal" style="--d:.08s">
+          <span class="step-no">02</span>
+          <h3 data-i18n="step2.title">Click "Connect"</h3>
+          <p data-i18n="step2.desc">Returns to the configured local and remote folders instead of starting at the root; if a folder is gone, it falls back to root and writes a log entry.</p>
+          <div class="step-mock" aria-hidden="true">
+            <span><span data-i18n="mock.local">Local</span> <b>D:\dist</b></span><span><span data-i18n="mock.remote">Remote</span> <b>/www/wwwroot/site</b></span>
+          </div>
+        </li>
+        <li class="step reveal" style="--d:.16s">
+          <span class="step-no">03</span>
+          <h3 data-i18n="step3.title">Select files → "Upload selected"</h3>
+          <p data-i18n="step3.desc">Files enter the bottom queue and start transferring; completed items leave the queue, failures stay with their reason, and you can pause, stop or retry.</p>
+          <div class="step-mock" aria-hidden="true">
+            <span><span data-i18n="mock.queue">Queue</span> <b data-i18n="mock.queueResult">9 done · 1 failed</b></span><span data-i18n="mock.pauseRetry">Pause / retry available</span>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Download -->
+  <section class="download" id="download">
+    <div class="wrap">
+      <div class="sec-head sec-head-dark reveal">
+        <span class="kicker">Download</span>
+        <h2 class="title" data-i18n="download.title">Download goftp</h2>
+        <p data-i18n="download.lead">Current version v1.1.0 · in-app automatic updates on all three platforms.</p>
+      </div>
+
+      <div class="dl-grid">
+        <article class="dl-card dl-primary reveal">
+          <div class="dl-top">
+            <span class="os-glyph"><svg class="ic"><use href="#i-windows"/></svg></span>
+            <span class="dl-badge" data-i18n="dl.badge">Recommended</span>
+          </div>
+          <h3>Windows</h3>
+          <p class="dl-file"><code>goftp.exe</code><span data-i18n="dl.win.file">15.3 MB · portable single file</span></p>
+          <p class="dl-note" data-i18n="dl.win.note">Double-click to run, no install; SmartScreen may warn on first launch.</p>
+          <a class="btn btn-light" href="https://github.com/xiaotuni/ftp-go/releases/latest/download/goftp.exe" data-download data-channel="win" data-version="1.1.0">
+            <svg class="ic"><use href="#i-download"/></svg>
+            <span data-i18n="dl.win.btn">Download for Windows</span>
+          </a>
+        </article>
+
+        <article class="dl-card reveal" style="--d:.07s">
+          <div class="dl-top">
+            <span class="os-glyph os-mono">⌘</span>
+          </div>
+          <h3>macOS</h3>
+          <p class="dl-file"><code>goftp-darwin-amd64.tar.gz</code><span>6.1 MB</span></p>
+          <p class="dl-note" data-i18n="dl.mac.note">Extract <code>goftp.app</code> and drag it to Applications. Auto-updates replace the whole app, so the directory must be writable.</p>
+          <a class="btn btn-outline-light" href="https://github.com/xiaotuni/ftp-go/releases/latest/download/goftp-darwin-amd64.tar.gz" data-download data-channel="darwin" data-version="1.1.0">
+            <svg class="ic"><use href="#i-download"/></svg>
+            <span data-i18n="dl.mac.btn">Download for macOS</span>
+          </a>
+        </article>
+
+        <article class="dl-card reveal" style="--d:.14s">
+          <div class="dl-top">
+            <span class="os-glyph os-mono">$_</span>
+          </div>
+          <h3>Linux</h3>
+          <p class="dl-file"><code>goftp-linux-amd64.tar.gz</code><span data-i18n="dl.linux.file">Includes Ubuntu 24.04 compatibility libs</span></p>
+          <p class="dl-note" data-i18n="dl.linux.note">Requires glibc ≥ 2.35 (Ubuntu 22.04 / Debian 12+). The archive includes <code>deps/</code> with the WebKitGTK 4.0 runtime needed on Ubuntu 24.04.</p>
+          <a class="btn btn-outline-light" href="https://github.com/xiaotuni/ftp-go/releases/latest/download/goftp-linux-amd64.tar.gz" data-download data-channel="linux" data-version="1.1.0">
+            <svg class="ic"><use href="#i-download"/></svg>
+            <span data-i18n="dl.linux.btn">Download for Linux</span>
+          </a>
+        </article>
+      </div>
+
+      <div class="first-run reveal">
+        <h3 data-i18n="firstrun.title">First-run notes</h3>
+        <div class="first-run-grid">
+          <div>
+            <b>Windows</b>
+            <p data-i18n="firstrun.win">The exe is unsigned, so SmartScreen may show a blue warning: click <strong>"More info → Run anyway"</strong>.</p>
+          </div>
+          <div>
+            <b>macOS</b>
+            <p data-i18n="firstrun.mac">The app is not notarized and Gatekeeper may block the first launch: go to <strong>"System Settings → Privacy &amp; Security"</strong> and click "Open Anyway", or right-click the app and choose "Open".</p>
+          </div>
+          <div>
+            <b>Linux</b>
+            <p data-i18n="firstrun.linux">On Ubuntu 24.04+, after extracting run <code>sudo apt install -y libgtk-3-0 ./deps/*.deb</code>; on Ubuntu 22.04 run <code>sudo apt install libgtk-3-0 libwebkit2gtk-4.0-37</code>, then <code>chmod +x goftp &amp;&amp; ./goftp</code> (Fedora: <code>gtk3 webkit2gtk4.0</code>).</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="dl-links reveal">
+        <a href="https://github.com/xiaotuni/ftp-go/releases" target="_blank" rel="noopener" data-i18n="dl.all">All releases and changelog <svg class="ic"><use href="#i-external"/></svg></a>
+        <a href="https://gitlab.com/xiaotuni/ftp-go/-/releases" target="_blank" rel="noopener" data-i18n="dl.gitlab">GitLab mirror downloads <svg class="ic"><use href="#i-external"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Security -->
+  <section class="section" id="security">
+    <div class="wrap sec-grid">
+      <div class="reveal">
+        <span class="kicker">Privacy &amp; security</span>
+        <h2 class="title" data-i18n="security.title">Encrypted credentials, data stays on your machine</h2>
+        <p class="sec-lead" data-i18n="security.lead">No accounts, no cloud relay, no ads or telemetry. Connection details and transfer progress are stored only on this computer.</p>
+        <ul class="checks">
+          <li>
+            <svg class="ic"><use href="#i-lock"/></svg>
+            <div><b data-i18n="sec1.title">Passwords and key passphrases are never stored in plain text</b><span data-i18n="sec1.desc">Windows uses system DPAPI (bound to the current user account); macOS / Linux use a machine-derived key with AES-256-GCM.</span></div>
+          </li>
+          <li>
+            <svg class="ic"><use href="#i-shield"/></svg>
+            <div><b data-i18n="sec2.title">Remote command whitelist</b><span data-i18n="sec2.desc">The UI only passes file names, directory names and formats to the backend; commands are built from fixed whitelist templates with POSIX escaping, rejecting <code>..</code>, absolute paths and control characters.</span></div>
+          </li>
+          <li>
+            <svg class="ic"><use href="#i-server"/></svg>
+            <div><b data-i18n="sec3.title">SFTP host key trust-on-first-use</b><span data-i18n="sec3.desc">The server public key is recorded in <code>known_hosts</code> on first connect and strictly compared afterwards; a changed key is rejected with a warning.</span></div>
+          </li>
+          <li>
+            <svg class="ic"><use href="#i-refresh"/></svg>
+            <div><b data-i18n="sec4.title">SHA256 verification for updates</b><span data-i18n="sec4.desc">The downloaded package is hashed before install, and the app only replaces itself when no transfer is active.</span></div>
+          </li>
+        </ul>
+        <p class="sec-warn" data-i18n="security.warn">Note: "Export connections JSON" produces a full backup containing plaintext passwords — store the exported file carefully.</p>
+      </div>
+
+      <div class="store-card reveal" style="--d:.08s" aria-label="Local configuration directory example">
+        <div class="store-head">
+          <span class="store-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span data-i18n="store.head">Local configuration directory</span>
+          <code>%AppData%\ftpgo\</code>
+        </div>
+        <pre class="store-tree"><span class="t-dir">%AppData%\ftpgo\</span>
+├─ <span class="t-file">profiles.json</span>    <span class="t-note" data-i18n="store.tree1">DPAPI / AES-256-GCM encrypted</span>
+├─ <span class="t-file">library.json</span>     <span class="t-note" data-i18n="store.tree2">Account groups</span>
+├─ <span class="t-file">settings.json</span>    <span class="t-note" data-i18n="store.tree3">Proxy settings</span>
+├─ <span class="t-file">known_hosts</span>      <span class="t-note" data-i18n="store.tree4">SFTP host keys</span>
+└─ <span class="t-file" data-i18n="store.treeFile5">state-&lt;account&gt;.json</span> <span class="t-note" data-i18n="store.tree5">Resume offsets</span></pre>
+        <div class="store-chips">
+          <span data-i18n="store.chip1">System DPAPI</span><span>AES-256-GCM</span><span data-i18n="store.chip2">Local storage</span><span data-i18n="store.chip3">No telemetry</span><span data-i18n="store.chip4">Command whitelist</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLI -->
+  <section class="section section-soft" id="cli">
+    <div class="wrap cli-grid">
+      <div class="reveal">
+        <span class="kicker">Terminal</span>
+        <h2 class="title" data-i18n="cli.title">The same core, ready for scripts</h2>
+        <p class="sec-lead" data-i18n="cli.lead">The CLI fits into scripts, scheduled jobs and CI. Upload, download, delete, extract, pack and chmod all use the same transfer core and path validation as the GUI.</p>
+        <ul class="cli-points">
+          <li><code>-dry-run</code> <span data-i18n="cli.point1">Print the transfer plan without touching files</span></li>
+          <li><code>-op probe / delete / extract / chmod / pack</code> <span data-i18n="cli.point2">Remote management</span></li>
+          <li><span data-i18n="cli.point3">No update check by default; set</span> <code>FTPGO_CHECK_UPDATE=1</code></li>
+        </ul>
+        <p class="cli-note" data-i18n="cli.note">Built alongside the source with <code>npm run build:cli</code> → <code>dist/ftpgo.exe</code>; run <code>ftpgo.exe -h</code> for all flags.</p>
+      </div>
+
+      <div class="terminal reveal" style="--d:.08s">
+        <div class="term-head">
+          <span class="store-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="term-title">cmd — ftpgo.exe</span>
+          <button class="copy-btn" type="button" data-copy="#cli-code" aria-label="Copy CLI example">
+            <svg class="ic"><use href="#i-copy"/></svg><span class="copy-label" data-i18n="ui.copy">Copy</span>
+          </button>
+        </div>
+<pre class="term-body" id="cli-code"><span class="c-prompt">$</span> ftpgo.exe -host ftp.example.com -user bob -pass secret ^
+    -mode upload -local D:\dist -remote /www/wwwroot/site ^
+    -rate 3 -workers 4
+
+<span class="c-ok" data-i18n="cli.comment1"># At most 3 files per second, 4 connections</span>
+
+<span class="c-prompt">$</span> ftpgo.exe -protocol sftp -host sftp.example.com -user bob ^
+    -op extract -dest release /www/site.tar.gz
+
+<span class="c-ok" data-i18n="cli.comment2"># Add -dry-run first to inspect the plan without changing the server</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq">
+    <div class="wrap faq-grid">
+      <div class="sec-head reveal">
+        <span class="kicker">FAQ</span>
+        <h2 class="title" data-i18n="faq.title">Frequently asked questions</h2>
+        <p data-i18n="faq.lead">Still stuck? Ask on <a class="text-link" href="https://github.com/xiaotuni/ftp-go/issues" target="_blank" rel="noopener">GitHub Issues</a> or email <a class="text-link" href="mailto:xiaotuni@gmail.com">xiaotuni@gmail.com</a>.</p>
+      </div>
+
+      <div class="faq-list reveal" style="--d:.06s">
+        <details open>
+          <summary data-i18n="faq.q1">How is goftp different from common FTP clients?<svg class="ic"><use href="#i-chevron"/></svg></summary>
+          <p data-i18n="faq.a1">Common clients throttle bandwidth (KB/s); goftp is built around a token bucket that starts at most N files per second and counts failed retries toward the quota. It also adds account profiles, resume, dual-pane multi-tab browsing and SFTP remote file management for write-throttled servers and bulk small-file uploads.</p>
+        </details>
+        <details>
+          <summary data-i18n="faq.q2">Windows says "Your PC was protected" — what should I do?<svg class="ic"><use href="#i-chevron"/></svg></summary>
+          <p data-i18n="faq.a2">The exe is not code-signed, so SmartScreen blocks it once. Click "More info → Run anyway". You can verify the download against the SHA256 published on the Release page.</p>
+        </details>
+        <details>
+          <summary data-i18n="faq.q3">macOS will not open the app / cannot verify the developer?<svg class="ic"><use href="#i-chevron"/></svg></summary>
+          <p data-i18n="faq.a3">The app is not notarized. Click "Open Anyway" in "System Settings → Privacy &amp; Security", or Control-click the app and choose "Open". Auto-updates replace the entire <code>goftp.app</code>, so place it in a writable folder such as Applications.</p>
+        </details>
+        <details>
+          <summary data-i18n="faq.q4">Linux fails to start with missing libraries?<svg class="ic"><use href="#i-chevron"/></svg></summary>
+          <p data-i18n="faq.a4">Requires glibc ≥ 2.35 (Ubuntu 22.04 / Debian 12+). <strong>Ubuntu 24.04+</strong> removed WebKitGTK 4.0 from official repos — install the bundled compatibility libs: <code>sudo apt install -y libgtk-3-0 ./deps/*.deb</code>; on <strong>Ubuntu 22.04 / Debian 12</strong> run <code>sudo apt install libgtk-3-0 libwebkit2gtk-4.0-37</code> (Fedora: <code>sudo dnf install gtk3 webkit2gtk4.0</code>). Then <code>chmod +x goftp &amp;&amp; ./goftp</code>. Do not symlink 4.1 libs instead — ABI is incompatible.</p>
+        </details>
+        <details>
+          <summary data-i18n="faq.q5">Where are account passwords stored? Is it safe?<svg class="ic"><use href="#i-chevron"/></svg></summary>
+          <p data-i18n="faq.a5">In <code>%AppData%\ftpgo\profiles.json</code> on your machine, with passwords and key passphrases encrypted at rest (Windows DPAPI; machine-derived key + AES-256-GCM on macOS / Linux), never uploaded. Note that "Export connections JSON" is a full backup containing plaintext passwords — keep it safe.</p>
+        </details>
+        <details>
+          <summary data-i18n="faq.q6">Is it free? Can I use it commercially?<svg class="ic"><use href="#i-chevron"/></svg></summary>
+          <p data-i18n="faq.a6">Closed-source software, <strong>free for personal and non-commercial use</strong>; contact <a href="mailto:xiaotuni@gmail.com">xiaotuni@gmail.com</a> for a commercial license.</p>
+        </details>
+        <details>
+          <summary data-i18n="faq.q7">How do updates work? Can I set a custom update source?<svg class="ic"><use href="#i-chevron"/></svg></summary>
+          <p data-i18n="faq.a7">A silent check runs 5 seconds after startup, or trigger "About → Check for updates" manually. The download is SHA256-checked and the app replaces itself and restarts when no transfer is active. You can configure a custom update source, with automatic fallback to the built-in GitHub / GitLab sources.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="#top">
+        <img src="../assets/icon.png" alt="" width="30" height="30">
+        <span>goftp</span>
+      </a>
+      <p data-i18n="footer.desc">Desktop FTP / FTPS / SFTP transfer tool rate-limited by files per second.</p>
+      <p class="footer-license" data-i18n="footer.license">Closed-source · Free for personal and non-commercial use<br>Contact <a href="mailto:xiaotuni@gmail.com">xiaotuni@gmail.com</a> for a commercial license</p>
+    </div>
+
+    <nav class="footer-col" aria-label="Product links">
+      <h3 data-i18n="footer.product">Product</h3>
+      <a href="#features" data-i18n="footer.feat">Features</a>
+      <a href="#download" data-i18n="nav.download">Download</a>
+      <a href="#security" data-i18n="footer.security">Privacy & security</a>
+      <a href="#cli" data-i18n="footer.cli">CLI</a>
+      <a href="#faq" data-i18n="nav.faq">FAQ</a>
+    </nav>
+
+    <nav class="footer-col" aria-label="External links">
+      <h3 data-i18n="footer.links">Links</h3>
+      <a href="https://github.com/xiaotuni/ftp-go" target="_blank" rel="noopener" data-i18n="footer.github">GitHub repository <svg class="ic"><use href="#i-external"/></svg></a>
+      <a href="https://github.com/xiaotuni/ftp-go/releases" target="_blank" rel="noopener" data-i18n="footer.releases">Releases <svg class="ic"><use href="#i-external"/></svg></a>
+      <a href="https://github.com/xiaotuni/ftp-go/issues" target="_blank" rel="noopener" data-i18n="footer.issues">Report an issue <svg class="ic"><use href="#i-external"/></svg></a>
+      <a href="https://gitlab.com/xiaotuni/ftp-go/-/releases" target="_blank" rel="noopener" data-i18n="footer.gitlab">GitLab mirror <svg class="ic"><use href="#i-external"/></svg></a>
+    </nav>
+
+    <div class="footer-donate">
+      <h3 data-i18n="footer.donate">Buy the author a coffee</h3>
+      <div class="qr-row">
+        <figure><img src="../assets/wechat-pay.png" alt="WeChat Pay QR code" width="112" height="112"><figcaption data-i18n="footer.wechat">WeChat</figcaption></figure>
+        <figure><img src="../assets/alipay-pay.png" alt="Alipay QR code" width="112" height="112"><figcaption data-i18n="footer.alipay">Alipay</figcaption></figure>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap footer-bottom">
+    <span>© <span id="year">2026</span> xiaotuni · goftp v1.1.0</span>
+    <span data-i18n="footer.static">A pure static site hosted on GitHub Pages</span>
+  </div>
+</footer>
+
+<dialog class="shot-dialog" id="shot-dialog" aria-label="Screenshot preview">
+  <form method="dialog">
+    <button class="dialog-close" type="submit" aria-label="Close preview"><svg class="ic"><use href="#i-close"/></svg></button>
+  </form>
+  <img src="../assets/screenshot.png" alt="goftp interface screenshot (large)" width="1080" height="675">
+</dialog>
+
+<script src="../assets/app.js" defer></script>
+</body>
+</html>
