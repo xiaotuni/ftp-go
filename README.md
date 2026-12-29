@@ -37,7 +37,7 @@
 |---|---|---|
 | Windows | [goftp.exe](https://github.com/xiaotuni/ftp-go/releases/latest/download/goftp.exe) | 绿色单文件，双击即用，免安装 |
 | macOS | [goftp-darwin-amd64.tar.gz](https://github.com/xiaotuni/ftp-go/releases/latest/download/goftp-darwin-amd64.tar.gz) | 解压得到 `goftp.app`，拖入「应用程序」 |
-| Linux | [goftp-linux-amd64.tar.gz](https://github.com/xiaotuni/ftp-go/releases/latest/download/goftp-linux-amd64.tar.gz) | 需 glibc ≥ 2.35（Ubuntu 22.04 / Debian 12+） |
+| Linux | [goftp-linux-amd64.tar.gz](https://github.com/xiaotuni/ftp-go/releases/latest/download/goftp-linux-amd64.tar.gz) | 需 glibc ≥ 2.35（Ubuntu 22.04 / Debian 12+）；`deps/` 附带 Ubuntu 24.04 兼容库 |
 
 三个平台均支持应用内自动更新；macOS 更新会替换整个 `goftp.app`，请对「应用程序」目录有写权限。另有 [GitLab 镜像 Release](https://gitlab.com/xiaotuni/ftp-go/-/releases)。
 
@@ -45,12 +45,18 @@
 
 - **Windows**：exe 尚未做代码签名，SmartScreen 可能弹出蓝色拦截页 → 点「更多信息 → 仍要运行」即可。
 - **macOS**：未公证的 app 首次打开可能被 Gatekeeper 拦下 → 在「系统设置 → 隐私与安全性」中点「仍要打开」，或右键 →「打开」。
-- **Linux**：先装桌面依赖再运行：
+- **Linux**：解压后先装桌面依赖再运行：
   ```bash
-  sudo apt install libgtk-3-0 libwebkit2gtk-4.0-37     # Ubuntu / Debian
-  sudo dnf install gtk3 webkit2gtk4.0                   # Fedora
-  tar -xzf goftp-linux-amd64.tar.gz && chmod +x goftp && ./goftp
+  tar -xzf goftp-linux-amd64.tar.gz
+  # Ubuntu 24.04+：官方源已移除 WebKitGTK 4.0，安装压缩包 deps/ 内附带的兼容库
+  sudo apt install -y libgtk-3-0 ./deps/*.deb
+  # Ubuntu 22.04 / Debian 12：
+  sudo apt install libgtk-3-0 libwebkit2gtk-4.0-37
+  # Fedora：
+  sudo dnf install gtk3 webkit2gtk4.0
+  chmod +x goftp && ./goftp
   ```
+  `deps/` 中的 deb 来自 [clash-verge-rev 的 dependencies 发布](https://github.com/clash-verge-rev/clash-verge-rev/releases/tag/dependencies)，仅提供 WebKitGTK 4.0 运行库；不要用 4.1 库做软链替代（ABI 不兼容）。
 
 ## 三步上手
 
