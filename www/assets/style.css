@@ -161,6 +161,30 @@ p code, li code, summary code {
   gap: 10px;
 }
 
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.72);
+  line-height: 1;
+}
+.lang-switch a {
+  padding: 6px 8px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+  transition: background 0.18s ease, color 0.18s ease;
+}
+.lang-switch a:hover { color: var(--ink); background: rgba(10, 19, 38, 0.055); }
+.lang-switch a.active,
+.lang-switch a[aria-current="page"] {
+  background: var(--brand-ink);
+  color: #fff;
+}
+
 .icon-btn {
   display: grid;
   place-items: center;
@@ -1118,6 +1142,9 @@ p code, li code, summary code {
 
 @media (max-width: 640px) {
   .wrap { width: calc(100% - 36px); }
+  .header-cta { gap: 6px; }
+  .header-cta > .icon-btn,
+  .header-cta > .btn-sm { display: none; }
   .section, .download { padding: 64px 0; }
   .hero-grid { padding: 40px 0 56px; gap: 36px; }
   .hero-actions { gap: 10px; }

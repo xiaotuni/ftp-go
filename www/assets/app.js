@@ -2,6 +2,14 @@
 (() => {
   'use strict';
 
+  /* 与三语静态页一致的少量运行时文案 */
+  const locale = document.body?.dataset?.locale || 'zh-CN';
+  const UI = {
+    'zh-CN': { openNav: '打开导航菜单', closeNav: '关闭导航菜单', copy: '复制', copied: '已复制', copyFailed: '复制失败' },
+    'zh-TW': { openNav: '開啟導覽選單', closeNav: '關閉導覽選單', copy: '複製', copied: '已複製', copyFailed: '複製失敗' },
+    en: { openNav: 'Open navigation menu', closeNav: 'Close navigation menu', copy: 'Copy', copied: 'Copied', copyFailed: 'Copy failed' },
+  }[locale] || { openNav: '打开导航菜单', closeNav: '关闭导航菜单', copy: '复制', copied: '已复制', copyFailed: '复制失败' };
+
   /* 顶栏滚动阴影 */
   const header = document.querySelector('.site-header');
   if (header) {
@@ -17,7 +25,7 @@
     const setOpen = (open) => {
       nav.classList.toggle('open', open);
       toggle.setAttribute('aria-expanded', String(open));
-      toggle.setAttribute('aria-label', open ? '关闭导航菜单' : '打开导航菜单');
+      toggle.setAttribute('aria-label', open ? UI.closeNav : UI.openNav);
     };
     toggle.addEventListener('click', () => setOpen(!nav.classList.contains('open')));
     nav.addEventListener('click', (e) => {
@@ -83,12 +91,11 @@
         }
         ta.remove();
       }
-      const old = label ? label.textContent : '';
-      if (label) label.textContent = ok ? '已复制' : '复制失败';
+      if (label) label.textContent = ok ? UI.copied : UI.copyFailed;
       btn.classList.toggle('copied', ok);
       clearTimeout(btn._timer);
       btn._timer = setTimeout(() => {
-        if (label) label.textContent = old || '复制';
+        if (label) label.textContent = UI.copy;
         btn.classList.remove('copied');
       }, 1600);
     });
