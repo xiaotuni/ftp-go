@@ -37,7 +37,7 @@
 |---|---|---|
 | Windows | [goftp.exe](https://github.com/xiaotuni/ftp-go/releases/latest/download/goftp.exe) | 绿色单文件，双击即用，免安装 |
 | macOS | [goftp-darwin-amd64.tar.gz](https://github.com/xiaotuni/ftp-go/releases/latest/download/goftp-darwin-amd64.tar.gz) | 解压得到 `goftp.app`，拖入「应用程序」 |
-| Linux | [goftp-linux-amd64.tar.gz](https://github.com/xiaotuni/ftp-go/releases/latest/download/goftp-linux-amd64.tar.gz) | 需 glibc ≥ 2.35（Ubuntu 22.04 / Debian 12+）；`deps/` 附带 Ubuntu 24.04 兼容库 |
+| Linux | [goftp-linux-amd64.tar.gz](https://github.com/xiaotuni/ftp-go/releases/latest/download/goftp-linux-amd64.tar.gz) | 需 glibc ≥ 2.35（Ubuntu 22.04 / Debian 12+）；Ubuntu 24.04 兼容库按包内 README.txt 单独下载 |
 
 三个平台均支持应用内自动更新；macOS 更新会替换整个 `goftp.app`，请对「应用程序」目录有写权限。另有 [GitLab 镜像 Release](https://gitlab.com/xiaotuni/ftp-go/-/releases)。
 
@@ -48,15 +48,17 @@
 - **Linux**：解压后先装桌面依赖再运行：
   ```bash
   tar -xzf goftp-linux-amd64.tar.gz
-  # Ubuntu 24.04+：官方源已移除 WebKitGTK 4.0，安装压缩包 deps/ 内附带的兼容库
-  sudo apt install -y libgtk-3-0 ./deps/*.deb
   # Ubuntu 22.04 / Debian 12：
   sudo apt install libgtk-3-0 libwebkit2gtk-4.0-37
   # Fedora：
   sudo dnf install gtk3 webkit2gtk4.0
+  # Ubuntu 24.04+：官方源已移除 WebKitGTK 4.0，先单独下载两个兼容库再安装（GitLab 镜像地址见包内 README.txt）
+  curl -fLO https://github.com/xiaotuni/ftp-go/releases/download/linux-deps/libwebkit2gtk-4.0-37_2.43.3-1_amd64.deb
+  curl -fLO https://github.com/xiaotuni/ftp-go/releases/download/linux-deps/libjavascriptcoregtk-4.0-18_2.43.3-1_amd64.deb
+  sudo apt install -y libgtk-3-0 ./libwebkit2gtk-4.0-37_2.43.3-1_amd64.deb ./libjavascriptcoregtk-4.0-18_2.43.3-1_amd64.deb
   chmod +x goftp && ./goftp
   ```
-  `deps/` 中的 deb 来自 [clash-verge-rev 的 dependencies 发布](https://github.com/clash-verge-rev/clash-verge-rev/releases/tag/dependencies)，仅提供 WebKitGTK 4.0 运行库；不要用 4.1 库做软链替代（ABI 不兼容）。
+  Ubuntu 24.04 的两个 WebKitGTK 4.0 兼容库（约 38MB）单独托管在 [linux-deps Release](https://github.com/xiaotuni/ftp-go/releases/tag/linux-deps) 与 GitLab 包仓库，不再打进安装包，下载与安装命令同时写在压缩包内 `README.txt`；不要用 4.1 库做软链替代（ABI 不兼容）。
 
 ## 三步上手
 
