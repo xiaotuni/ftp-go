@@ -339,8 +339,8 @@
             <span class="os-glyph os-mono">$_</span>
           </div>
           <h3>Linux</h3>
-          <p class="dl-file"><code>goftp-linux-amd64.tar.gz</code><span data-i18n="dl.linux.file">含 Ubuntu 24.04 相容函式庫</span></p>
-          <p class="dl-note" data-i18n="dl.linux.note">需 glibc ≥ 2.35（Ubuntu 22.04 / Debian 12+）。包內 <code>deps/</code> 附帶 Ubuntu 24.04 所需的 WebKitGTK 4.0 執行函式庫。</p>
+          <p class="dl-file"><code>goftp-linux-amd64.tar.gz</code><span data-i18n="dl.linux.file">Ubuntu 24.04 相容函式庫需另外下載</span></p>
+          <p class="dl-note" data-i18n="dl.linux.note">需 glibc ≥ 2.35（Ubuntu 22.04 / Debian 12+）。Ubuntu 24.04 所需的 WebKitGTK 4.0 執行函式庫不隨壓縮包附帶，下載與安裝指令見包內 <code>README.txt</code>。</p>
           <a class="btn btn-outline-light" href="https://github.com/xiaotuni/ftp-go/releases/latest/download/goftp-linux-amd64.tar.gz" data-download data-channel="linux" data-version="1.1.0">
             <svg class="ic"><use href="#i-download"/></svg>
             <span data-i18n="dl.linux.btn">下載 Linux 版</span>
@@ -361,7 +361,7 @@
           </div>
           <div>
             <b>Linux</b>
-            <p data-i18n="firstrun.linux">Ubuntu 24.04+ 解壓後執行 <code>sudo apt install -y libgtk-3-0 ./deps/*.deb</code>；Ubuntu 22.04 執行 <code>sudo apt install libgtk-3-0 libwebkit2gtk-4.0-37</code>，然後 <code>chmod +x goftp &amp;&amp; ./goftp</code>（Fedora：<code>gtk3 webkit2gtk4.0</code>）。</p>
+            <p data-i18n="firstrun.linux">Ubuntu 24.04+ 請依包內 <code>README.txt</code> 從 GitHub / GitLab 下載兩個相容函式庫並安裝（<code>sudo apt install -y libgtk-3-0 ./libwebkit2gtk-4.0-37_*.deb ./libjavascriptcoregtk-4.0-18_*.deb</code>）；Ubuntu 22.04 執行 <code>sudo apt install libgtk-3-0 libwebkit2gtk-4.0-37</code>，然後 <code>chmod +x goftp &amp;&amp; ./goftp</code>（Fedora：<code>gtk3 webkit2gtk4.0</code>）。</p>
           </div>
         </div>
       </div>
@@ -481,7 +481,7 @@
         </details>
         <details>
           <summary data-i18n="faq.q4">Linux 啟動失敗，提示缺少函式庫？<svg class="ic"><use href="#i-chevron"/></svg></summary>
-          <p data-i18n="faq.a4">需要 glibc ≥ 2.35（Ubuntu 22.04 / Debian 12 及以上）。<strong>Ubuntu 24.04+</strong> 官方源已移除 WebKitGTK 4.0，請安裝壓縮包內附帶的相容函式庫：<code>sudo apt install -y libgtk-3-0 ./deps/*.deb</code>；<strong>Ubuntu 22.04 / Debian 12</strong> 執行 <code>sudo apt install libgtk-3-0 libwebkit2gtk-4.0-37</code>（Fedora：<code>sudo dnf install gtk3 webkit2gtk4.0</code>）。裝完 <code>chmod +x goftp &amp;&amp; ./goftp</code>。切勿用 4.1 函式庫做軟鏈替代，ABI 不相容。</p>
+          <p data-i18n="faq.a4">需要 glibc ≥ 2.35（Ubuntu 22.04 / Debian 12 及以上）。<strong>Ubuntu 24.04+</strong> 官方來源已移除 WebKitGTK 4.0，需另外下載兩個相容函式庫（不隨壓縮包附帶，下載與安裝指令見包內 <code>README.txt</code>）：自 GitHub / GitLab 發布下載後執行 <code>sudo apt install -y libgtk-3-0 ./libwebkit2gtk-4.0-37_*.deb ./libjavascriptcoregtk-4.0-18_*.deb</code>；<strong>Ubuntu 22.04 / Debian 12</strong> 執行 <code>sudo apt install libgtk-3-0 libwebkit2gtk-4.0-37</code>（Fedora：<code>sudo dnf install gtk3 webkit2gtk4.0</code>）。裝完 <code>chmod +x goftp &amp;&amp; ./goftp</code>。切勿用 4.1 函式庫做軟鏈替代，ABI 不相容。</p>
         </details>
         <details>
           <summary data-i18n="faq.q5">帳號密碼存在哪裡？安全嗎？<svg class="ic"><use href="#i-chevron"/></svg></summary>
